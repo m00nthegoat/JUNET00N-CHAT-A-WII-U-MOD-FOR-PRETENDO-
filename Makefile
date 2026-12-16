@@ -21,7 +21,7 @@ APP_AUTHOR  := JUNET00N
 CFLAGS      := -g -O2 -Wall $(MACHDEP) -I$(WUT_ROOT)/include
 CXXFLAGS    := $(CFLAGS)
 LIBDIRS     := $(WUT_ROOT)
-LDFLAGS     := -g $(MACHDEP) -Wl,-Map,$(notdir $*.map) -L$(WUT_ROOT)/lib
+LDFLAGS     += -g $(MACHDEP) -Wl,-Map,$(notdir $*.map) -L$(WUT_ROOT)/lib
 LIBS        := -lwut -lm
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
