@@ -1,25 +1,17 @@
-name: Build JUNET00N CHAT WUHB
+TARGET      := JUNET00N_CHAT
+BUILD       := build
+SOURCES     := src
+INCLUDES    := include
 
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+APP_NAME    := JUNET00N CHAT
+APP_AUTHOR  := JUNET00N
+APP_ICON    := icon.png
+APP_SPLASH  := splash.png
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    container:
-      image: devkitpro/devkitppc:latest
+LIBS        := -lwut -lm
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment.")
+endif
 
-      - name: Build WUHB
-        run: make
-
-      - name: Upload WUHB Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: JUNET00N_CHAT-wuhb
-          path: "*.wuhb"
+include $(DEVKITPPC)/wut_rules
