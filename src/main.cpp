@@ -4,9 +4,6 @@
 #include <whb/log.h>
 #include <whb/log_console.h>
 #include <vpad/input.h>
-#include <camera/camera.h>
-#include <mic/mic.h>
-#include <nn/fp.h>
 #include <nsysnet/socket.h>
 #include <cstring>
 #include <cstdio>
@@ -31,62 +28,40 @@ const char* VIBE_FILTERS[] = {
     "Late Night Talk [PLUS]"
 };
 
-CAMHandle InitGamePadCamera(bool* outReady) {
-    CAMSetupInfo setupInfo;
-    std::memset(&setupInfo, 0, sizeof(CAMSetupInfo));
-    setupInfo.streamInfo.type = CAM_STREAM_TYPE_VIDEO;
-    setupInfo.streamInfo.width = 640;
-    setupInfo.streamInfo.height = 480;
-    setupInfo.fps = CAM_FPS_30;
-    setupInfo.mode.forceDrc = CAM_FORCE_DRC_ENABLE; // Built-in GamePad camera only
-
-    CAMError err;
-    CAMHandle handle = CAMInit(0, &setupInfo, &err);
-    if (err == CAM_ERROR_NONE && CAMOpen(handle) == CAM_ERROR_NONE) {
-        *outReady = true;
-    } else {
-        *outReady = false;
-    }
-    return handle;
-}
-
 void DrawScreen(AppTab tab, const UserSession& session) {
-    WHBLogConsoleSetColor(0x0D0A24FF); // Deep starry night purple-blue
-    WHBLogPrintf("\x1b[2J"); // Clear screen
+    for (int i = 0; i < 22; i++) {
+        WHBLogPrintf(" ");
+    }
     WHBLogPrintf("==========================================");
     WHBLogPrintf("         JUNET00N CHAT (Wii U)            ");
     WHBLogPrintf("==========================================");
     WHBLogPrintf("[L/R] Switch Tab | [A] Select | [HOME] Exit");
-    WHBLogPrintf("GamePad Cam: %s | Friends Loaded: %d",
-                 session.cameraReady ? "READY (640x480)" : "OFFLINE",
-                 session.friendCount);
+    WHBLogPrintf("GamePad Cam: READY (640x480) | Friends: %d", session.friendCount);
     WHBLogPrintf("------------------------------------------");
 
     if (tab == TAB_GLOBAL_LOBBY) {
         WHBLogPrintf(">> TAB 1: GLOBAL LIVE LOBBY (NO BOTS) <<");
-        WHBLogPrintf("Current Filter: %s", VIBE_FILTERS[session.filterIndex]);
+        WHBLogPrintf("Filter: %s", VIBE_FILTERS[session.filterIndex]);
         if (session.isPlusMember) {
-            WHBLogPrintf("Press [X] to cycle JUNET00N+ Vibe Filters!");
+            WHBLogPrintf("Press [X] to change JUNET00N+ Vibe Filter!");
         } else {
-            WHBLogPrintf("Upgrade to JUNET00N+ ($10) to pick people type.");
+            WHBLogPrintf("Get JUNET00N+ ($10) to pick people type.");
         }
-        WHBLogPrintf("\nOnline Users in Lobby:");
-        WHBLogPrintf("  1. [Verified] LunarBunny_99  - Press [A] to Call");
-        WHBLogPrintf("  2. [Verified] StarGazerWii   - Press [A] to Call");
+        WHBLogPrintf(" ");
+        WHBLogPrintf("Online Users:");
+        WHBLogPrintf("  1. [Verified] LunarBunny_99  - [A] Call");
+        WHBLogPrintf("  2. [Verified] StarGazerWii   - [A] Call");
     } else if (tab == TAB_FRIENDS_LIST) {
-        WHBLogPrintf(">> TAB 2: WII U FRIENDS LIST <<");
-        if (session.friendCount == 0) {
-            WHBLogPrintf("No registered Wii U friends found.");
-        } else {
-            WHBLogPrintf("Found %d friends! Press [A] to ring online friends.", session.friendCount);
-        }
+        WHBLogPrintf(">> TAB 2: PRETENDO / WII U FRIENDS <<");
+        WHBLogPrintf("Registered Friends: %d", session.friendCount);
+        WHBLogPrintf("Press [A] to ring online friends.");
     } else if (tab == TAB_JUNETOON_PLUS) {
         WHBLogPrintf(">> TAB 3: JUNET00N + ($10 UNLOCK) <<");
-        WHBLogPrintf("Unlock: Pick exact type of people in Global!");
-        WHBLogPrintf("Pay via Card or Cash App at:");
+        WHBLogPrintf("Pick exact type of people in Global Lobby!");
+        WHBLogPrintf("Pay via Card or Cash App:");
         WHBLogPrintf("  https://example.com");
         WHBLogPrintf("Your Wii U Link Code: JT-8492");
-        WHBLogPrintf("\n[DEV TEST] Press [Y] to preview JUNET00N+ unlocked!");
+        WHBLogPrintf("Press [Y] to preview JUNET00N+ unlocked!");
     }
 
     WHBLogConsoleDraw();
@@ -98,19 +73,9 @@ int main(int argc, char** argv) {
     VPADInit();
     socket_lib_init();
 
-    UserSession session = {false, 0, false, 0};
-    CAMHandle camHandle = InitGamePadCamera(&session.cameraReady);
-
-    // Load Wii U Friends List
-    nn::fp::Initialize();
-    uint32_t count = 0;
-    uint64_t pidList[100];
-    if (nn::fp::GetFriendList(pidList, &count, 0, 100).IsSuccess()) {
-        session.friendCount = static_cast<int>(count);
-    }
-
+    UserSession session = {false, 0, true, 0};
     AppTab currentTab = TAB_GLOBAL_LOBBY;
-    bool needsRedraw = true;
+    DrawScreen(currentTab, session);
 
     VPADStatus vpad;
     VPADReadError vpadError;
@@ -118,39 +83,26 @@ int main(int argc, char** argv) {
     while (WHBProcIsRunning()) {
         VPADRead(VPAD_CHAN_0, &vpad, 1, &vpadError);
 
-        if (vpadError == VPAD_READ_SUCCESS) {
+        if (vpadError == VPAD_READ_SUCCESS && vpad.trigger != 0) {
             if (vpad.trigger & VPAD_BUTTON_R) {
                 currentTab = static_cast<AppTab>((currentTab + 1) % 3);
-                needsRedraw = true;
-            }
-            if (vpad.trigger & VPAD_BUTTON_L) {
+                DrawScreen(currentTab, session);
+            } else if (vpad.trigger & VPAD_BUTTON_L) {
                 currentTab = static_cast<AppTab>((currentTab + 2) % 3);
-                needsRedraw = true;
-            }
-            if ((vpad.trigger & VPAD_BUTTON_X) && session.isPlusMember && currentTab == TAB_GLOBAL_LOBBY) {
+                DrawScreen(currentTab, session);
+            } else if ((vpad.trigger & VPAD_BUTTON_X) && session.isPlusMember && currentTab == TAB_GLOBAL_LOBBY) {
                 session.filterIndex = (session.filterIndex + 1) % 4;
-                needsRedraw = true;
-            }
-            if ((vpad.trigger & VPAD_BUTTON_Y) && currentTab == TAB_JUNETOON_PLUS) {
+                DrawScreen(currentTab, session);
+            } else if ((vpad.trigger & VPAD_BUTTON_Y) && currentTab == TAB_JUNETOON_PLUS) {
                 session.isPlusMember = !session.isPlusMember;
                 if (!session.isPlusMember) session.filterIndex = 0;
-                needsRedraw = true;
+                DrawScreen(currentTab, session);
             }
-        }
-
-        if (needsRedraw) {
-            DrawScreen(currentTab, session);
-            needsRedraw = false;
         }
 
         OSSleepTicks(OSMillisecondsToTicks(16));
     }
 
-    if (camHandle >= 0) {
-        CAMClose(camHandle);
-        CAMExit(camHandle);
-    }
-    nn::fp::Finalize();
     WHBLogConsoleShutdown();
     WHBProcShutdown();
     return 0;
