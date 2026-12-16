@@ -3,6 +3,12 @@ $(error "Please set DEVKITPRO in your environment.")
 endif
 
 include $(DEVKITPRO)/wut/share/wut_rules
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment.")
+endif
+
+include $(DEVKITPRO)/wut/share/wut_rules
+export LD := $(CXX)
 
 TARGET      := JUNET00N_CHAT
 BUILD       := build
