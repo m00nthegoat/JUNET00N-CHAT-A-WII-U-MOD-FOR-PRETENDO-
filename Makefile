@@ -1,3 +1,9 @@
+ifeq ($(strip $(DEVKITPRO)),)
+$(error "Please set DEVKITPRO in your environment.")
+endif
+
+include $(DEVKITPRO)/wut/share/wut_rules
+
 TARGET      := JUNET00N_CHAT
 BUILD       := build
 SOURCES     := src
@@ -9,9 +15,3 @@ APP_ICON    := icon.png
 APP_SPLASH  := splash.png
 
 LIBS        := -lwut -lm
-
-ifeq ($(strip $(DEVKITPRO)),)
-$(error "Please set DEVKITPRO in your environment.")
-endif
-
-include $(DEVKITPRO)/wut/share/wut.rules
