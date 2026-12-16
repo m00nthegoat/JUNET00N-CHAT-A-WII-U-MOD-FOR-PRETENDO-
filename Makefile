@@ -11,7 +11,5 @@ INCLUDES    := include
 
 APP_NAME    := JUNET00N CHAT
 APP_AUTHOR  := JUNET00N
-APP_ICON    := icon.png
-APP_SPLASH  := splash.png
 
 LIBS        := -lwut -lm
