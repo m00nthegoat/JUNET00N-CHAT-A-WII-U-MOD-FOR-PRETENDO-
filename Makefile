@@ -8,10 +8,10 @@ APP_AUTHOR  := JUNET00N
 APP_ICON    := icon.png
 APP_SPLASH  := splash.png
 
-LIBS        := -lwut -lcamera -lmic -lnn_fp -lnsysnet -lm
+LIBS        := -lwut -lm
 
 ifeq ($(strip $(DEVKITPRO)),)
 $(error "Please set DEVKITPRO in your environment.")
 endif
 
-include $(DEVKITPPC)/wut_rules
+include $(DEVKITPRO)/wut/share/wut.rules
