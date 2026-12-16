@@ -4,7 +4,6 @@
 #include <whb/log.h>
 #include <whb/log_console.h>
 #include <vpad/input.h>
-#include <nsysnet/socket.h>
 #include <cstring>
 #include <cstdio>
 
@@ -59,7 +58,7 @@ void DrawScreen(AppTab tab, const UserSession& session) {
         WHBLogPrintf(">> TAB 3: JUNET00N + ($10 UNLOCK) <<");
         WHBLogPrintf("Pick exact type of people in Global Lobby!");
         WHBLogPrintf("Pay via Card or Cash App:");
-        WHBLogPrintf("  junetoonchat.example.com/plus");
+        WHBLogPrintf("  https://example.com");
         WHBLogPrintf("Your Wii U Link Code: JT-8492");
         WHBLogPrintf("Press [Y] to preview JUNET00N+ unlocked!");
     }
@@ -70,8 +69,6 @@ void DrawScreen(AppTab tab, const UserSession& session) {
 int main(int argc, char** argv) {
     WHBProcInit();
     WHBLogConsoleInit();
-    VPADInit();
-    socket_lib_init();
 
     UserSession session = {false, 0, true, 0};
     AppTab currentTab = TAB_GLOBAL_LOBBY;
@@ -103,7 +100,7 @@ int main(int argc, char** argv) {
         OSSleepTicks(OSMillisecondsToTicks(16));
     }
 
-    WHBLogConsoleShutdown();
+    WHBLogConsoleFree();
     WHBProcShutdown();
     return 0;
 }
