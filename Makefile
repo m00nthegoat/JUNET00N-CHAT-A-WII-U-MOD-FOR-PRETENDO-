@@ -12,10 +12,10 @@ INCLUDES    := include
 APP_NAME    := JUNET00N CHAT
 APP_AUTHOR  := JUNET00N
 
-CFLAGS      := -g -O2 -Wall $(MACHDEP)
+CFLAGS      := -g -O2 -Wall $(MACHDEP) -I$(WUT_ROOT)/include
 CXXFLAGS    := $(CFLAGS)
 LIBDIRS     := $(WUT_ROOT)
-LDFLAGS     := -g $(MACHDEP) -Wl,-Map,$(notdir $*.map) $(LIBDIRS)
+LDFLAGS     := -g $(MACHDEP) -Wl,-Map,$(notdir $*.map) -L$(WUT_ROOT)/lib
 LIBS        := -lwut -lm
 
 ifneq ($(BUILD),$(notdir $(CURDIR)))
